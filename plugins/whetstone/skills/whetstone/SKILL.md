@@ -93,3 +93,46 @@ If `$WHETSTONE_LOG` is set, or `~/.whetstone/log-path` contains a path, that fil
 ```
 
 Write what the learner said, in their words. Do not fill "Learned" with your own summary; if they have not said it, ask.
+
+## Threads: carrying a topic across sessions
+
+Real work rarely fits one session. A **thread** is one topic carried forward: its slug comes from the topic (`session.sh slug <topic>`), and its state lives in `.whetstone/carry/<slug>.md`. `/whet-done` writes or updates it when the session's "done" was not met; `/whet-gym` with no topic offers open threads to resume; `session.sh threads` lists them and `session.sh drop <slug>` closes one (the file moves to `carry/closed/`).
+
+The carry file is a handoff to the next session, so it records state, not teaching:
+
+```
+---
+topic: <the exact topic passed to /whet-gym>
+updated: YYYY-MM-DD
+sessions: <n>
+tests: written | not yet
+---
+## Context
+<repo, crate or package, the files in play>
+
+## Done when
+<the learner's sentence>
+
+## Done so far
+- <what exists now, by name: types, functions, scenarios>
+
+## Decisions
+- <what was decided, including what is out of scope and why>
+
+## Next
+1. <next concrete step>
+2. ...
+
+## Open questions
+- <questions the learner raised and has not answered yet>
+
+## Watch for
+- <mistakes from earlier sessions worth probing again>
+```
+
+Rules for the carry file:
+
+- No source code and no snippets. Name things; do not write them.
+- Never answer an open question in it. Moving it to "Decisions" is the learner's job, in a session.
+- Hints are not carried: every session starts at rung 1.
+- "Watch for" steers your questions on resume. Do not recite it at the learner.
