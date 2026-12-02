@@ -29,13 +29,13 @@ Whetstone does not ask. It keeps two lanes apart:
 
 | Command | Lane | What it does |
 |---|---|---|
-| `/whet-gym <topic>` | gym | Opens a session and arms the write guard. Asks for your goal, your prediction, and your test table first. |
+| `/whet-gym [topic \| continue]` | gym | Opens a session and arms the write guard. Asks for your goal, your prediction, and your test table first. With no topic, offers your open threads to resume. |
 | `/whet-hint` | gym | Next rung of the ladder: **1** direction → **2** tool → **3** shape. Each hint is counted. Never code. |
 | `/whet-review` | gym | Strict review by a read-only agent: 🔴 wrong, 🟡 weak, 🟢 note, with `file:line` and a reproduction. No fixes. |
 | `/whet-quiz <file or topic>` | either | Five questions of rising difficulty. Answers withheld until you reply. |
 | `/whet-rebuild <file>` | gym | Rewrite an existing file from memory, then compare behaviour with the original. |
 | `/whet-explain` | ship | You explain AI-written code block by block before it merges. What you can't explain is your study list. |
-| `/whet-done` | gym | Explain-back, log entry, numbers recorded, guard off. |
+| `/whet-done` | gym | Explain-back, log entry, numbers recorded, guard off. If you didn't reach your "done", carries the thread forward. |
 | `/whet-dash` | either | Opens a local dashboard of every session: trends, notes, study list and a graph. |
 
 ## How the guard works
@@ -111,6 +111,19 @@ or set `WHETSTONE_LOG`. The guard allows that one file.
 
 Write the test table. Write the code. Get stuck for fifteen minutes before `/whet-hint`. Run `/whet-review`, fix what it finds yourself, run it again. `/whet-done`. A week later: `/whet-rebuild limiter.go`.
 
+## Threads: picking up where you left off
+
+Most real topics take more than one session. When `/whet-done` closes a session that didn't reach its "done", it writes a handoff to `.whetstone/carry/<slug>.md`: what's built, the decisions made, the next steps, your open questions, and the mistakes to probe again. It holds no code, and it never answers your open questions for you.
+
+Next time, run `/whet-gym` with no topic and pick the thread from the list, or run `/whet-gym continue` for the newest one. You get a short recap and a fresh "what will be hard today?", and if your tests already exist it goes straight to the next step.
+
+```
+session.sh threads          list open threads, newest first
+session.sh drop <slug>      close one (moved to .whetstone/carry/closed/)
+```
+
+When a session meets its "done", `/whet-done` closes the thread for you.
+
 ## Layout
 
 ```
@@ -120,7 +133,7 @@ agents/whetstone-examiner.md     read-only reviewer (no Edit, no Write)
 commands/whet-*.md               the seven commands
 hooks/hooks.json                 PreToolUse registration
 scripts/guard.sh                 the write guard
-scripts/session.sh               session state and the ledger
+scripts/session.sh               session state, the ledger and carry-forward threads
 ```
 
 Requires `bash`. Uses `python3` to read the hook input when present, and falls back to `sed`.
