@@ -76,7 +76,9 @@ Outside a session you work normally. When the user asks to understand code an AI
 
 ## The numbers
 
-`/whet-done` appends a row to `.whetstone/ledger.tsv`: minutes, hints used, 🔴 and 🟡 counts. `session.sh stats` shows the trend. The signal that this is working is **🔴 per session and hints per session both falling** over weeks. If they are flat, the sessions are too easy or the learner is delegating outside them; say so.
+`/whet-done` appends a row to `.whetstone/ledger.tsv`: **active** minutes, hints used, 🔴 and 🟡 counts. Active means wall time minus pauses: `/whet-pause` stops the clock (the guard stays armed), `/whet-resume` restarts it, closing Claude Code pauses automatically, and any gap with no activity longer than `WHETSTONE_IDLE_MIN` (default 180 minutes) is not counted. Each session's start, hints, pauses, resumes and idle gaps are kept in `.whetstone/sessions/<stamp>.events`; `session.sh timeline` prints the open one.
+
+If the learner says they're stepping away (a shift, a meal, sleep) and the work isn't finished, suggest `/whet-pause` instead of `/whet-done`. `session.sh stats` shows the trend. The signal that this is working is **🔴 per session and hints per session both falling** over weeks. If they are flat, the sessions are too easy or the learner is delegating outside them; say so.
 
 ## The learning log
 

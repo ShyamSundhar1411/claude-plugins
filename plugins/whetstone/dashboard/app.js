@@ -566,7 +566,7 @@ async function renderCoach() {
             ${[["", "Default model"], ["opus", "Opus"], ["sonnet", "Sonnet"], ["haiku", "Haiku"]].map(([v, l]) => `<option value="${v}" ${v === coach.model ? "selected" : ""}>${l}</option>`).join("")}
           </select>
           <select id="coach-project">${projects.map((p) => `<option ${p.name === coach.project ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select>
-          <span class="status ${status.open ? "open" : ""}">${status.open ? `<span class="dot"></span> Gym open: ${esc(status.topic)} · ${status.minutes} min · ${status.hints} hints` : "No gym session open"}</span>
+          <span class="status ${status.open ? "open" : ""}">${status.open ? `<span class="dot"></span> Gym ${status.paused ? "paused" : "open"}: ${esc(status.topic)} · ${status.minutes} min active · ${status.hints} hints` : "No gym session open"}</span>
         </div>
         <div class="actions">
           ${ACTIONS.map((a, i) => `<button class="action" data-action="${i}" ${(a.when === "open" && !status.open) || (a.when === "closed" && status.open) ? "disabled" : ""}>${a.label}</button>`).join("")}
