@@ -35,6 +35,8 @@ Whetstone does not ask. It keeps two lanes apart:
 | `/whet-quiz <file or topic>` | either | Five questions of rising difficulty. Answers withheld until you reply. |
 | `/whet-rebuild <file>` | gym | Rewrite an existing file from memory, then compare behaviour with the original. |
 | `/whet-explain` | ship | You explain AI-written code block by block before it merges. What you can't explain is your study list. |
+| `/whet-pause [reason]` | gym | Stops the clock for a break, a shift or sleep. The write guard stays armed. |
+| `/whet-resume` | gym | Restarts the clock and recaps where you were. |
 | `/whet-done` | gym | Explain-back, log entry, numbers recorded, guard off. If you didn't reach your "done", carries the thread forward. |
 | `/whet-dash` | either | Opens a local dashboard of every session: trends, notes, study list and a graph. |
 
@@ -58,7 +60,7 @@ With no session open the hook exits immediately and the plugin is invisible.
 
 ## The numbers
 
-Every closed session appends a row to `.whetstone/ledger.tsv`: date, minutes, hints used, 🔴 and 🟡 from the first review, topic.
+Every closed session appends a row to `.whetstone/ledger.tsv`: date, **active** minutes, hints used, 🔴 and 🟡 from the first review, topic.
 
 ```
 bash plugins/whetstone/scripts/session.sh stats
@@ -67,6 +69,27 @@ bash plugins/whetstone/scripts/session.sh stats
 Two things should fall over the weeks: **🔴 per session** and **hints per session**. If neither moves, the sessions are too easy or the real work is still being delegated outside them.
 
 Commit `.whetstone/ledger.tsv` and `.whetstone/log.md` if you want the history; ignore `.whetstone/gym.lock`.
+
+## Session time: active, not wall clock
+
+A session that stays open overnight used to record the whole night. Since 0.4.0 the ledger counts **active** time only:
+
+- `/whet-pause` stops the clock and `/whet-resume` restarts it. The write guard stays armed while paused.
+- Closing Claude Code pauses an open session automatically (`SessionEnd` hook), and opening it again reminds you the session is still open (`SessionStart` hook).
+- Any gap with no activity longer than `WHETSTONE_IDLE_MIN` minutes (default 180) is not counted. Activity is a prompt to Claude (`UserPromptSubmit` hook) or any session command. The threshold is long on purpose: in the gym you write code for long stretches without talking to Claude.
+
+Every session also keeps a timeline in `.whetstone/sessions/<stamp>.events`: start, hints, pauses, resumes, idle gaps and the close.
+
+```
+$ bash scripts/session.sh timeline
+2026-12-03 01:36  start   token bucket rate limiter in Rust
+2026-12-03 02:12  hint    level 1
+2026-12-03 03:00  pause   Claude Code closed
+2026-12-03 10:00  resume  after 420 min
+2026-12-03 11:30  stop    active 174 min, paused 420 min, red 1, yellow 4
+```
+
+Sessions opened before 0.4.0 still close cleanly; they just have no pause history.
 
 ## The dashboard
 
@@ -130,10 +153,10 @@ When a session meets its "done", `/whet-done` closes the thread for you.
 .claude-plugin/plugin.json
 skills/whetstone/SKILL.md        the coaching rules and session loop
 agents/whetstone-examiner.md     read-only reviewer (no Edit, no Write)
-commands/whet-*.md               the seven commands
-hooks/hooks.json                 PreToolUse registration
+commands/whet-*.md               the commands
+hooks/hooks.json                 the write guard (PreToolUse) and the session clock (UserPromptSubmit, SessionStart, SessionEnd)
 scripts/guard.sh                 the write guard
-scripts/session.sh               session state, the ledger and carry-forward threads
+scripts/session.sh               session state, the clock and timeline, the ledger and carry-forward threads
 ```
 
 Requires `bash`. Uses `python3` to read the hook input when present, and falls back to `sed`.

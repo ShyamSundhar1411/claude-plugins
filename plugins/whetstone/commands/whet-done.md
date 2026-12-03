@@ -14,5 +14,5 @@ Close the open whetstone session.
    If you are not sure whether "done" was met, ask.
 6. Run `bash "${CLAUDE_PLUGIN_ROOT}/scripts/session.sh" stop <red> <yellow>` with the counts from the **first** review of this session (0 0 if there was no review).
 7. If the thread is finished and a carry file exists, run `bash "${CLAUDE_PLUGIN_ROOT}/scripts/session.sh" drop <thread>`.
-8. Show the summary line, then `session.sh stats` if there are at least two sessions.
+8. Show the summary line (active time, paused time, time since start), then `session.sh stats` if there are at least two sessions.
 9. One line on what to do next. If the thread is still open, say that `/whet-gym` with no topic will offer it. The guard is now off; say so.

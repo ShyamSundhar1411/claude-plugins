@@ -175,7 +175,9 @@ const gymStatus = (root) => {
     open: true,
     topic: get("topic"),
     hints: Number(get("hints")) || 0,
-    minutes: Math.floor((Date.now() / 1000 - Number(get("started"))) / 60) || 0,
+    paused: Boolean(get("paused_at")),
+    // Active minutes: wall time minus paused time, matching session.sh (0.4.0+).
+    minutes: Math.max(0, Math.floor(((Number(get("paused_at")) || Date.now() / 1000) - Number(get("started")) - (Number(get("paused_total")) || 0)) / 60)) || 0,
   };
 };
 
